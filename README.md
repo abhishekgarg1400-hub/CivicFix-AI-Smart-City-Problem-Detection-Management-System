@@ -84,6 +84,34 @@ cd ../frontend
 npm run build
 ```
 
+## Deployment Guide (Vercel Frontend + Docker Backend)
+
+### 1. Deploy the Backend (`backend/`)
+Because the backend runs FastAPI + PyTorch + Ultralytics YOLOv8 + OpenCV + PostgreSQL/PostGIS, deploy it as a container (Render, Railway, or Fly.io) using `backend/Dockerfile` (or `render.yaml`):
+1. Provision a PostgreSQL database with **PostGIS** enabled (e.g., Neon, Supabase, or Render Postgres).
+2. Deploy `backend/` with environment variables:
+   - `DATABASE_URL=postgresql+asyncpg://<user>:<pass>@<host>:5432/<db>`
+   - `SECRET_KEY=<long-random-secret>`
+   - `CORS_ORIGINS=https://<your-app>.vercel.app`
+3. Run `python -m app.seed` once (optional) to create initial demo accounts.
+
+### 2. Deploy the Frontend (`frontend/`) on Vercel
+`frontend/vercel.json` is preconfigured for Vite + React Router SPA routing.
+
+- **Via Vercel Dashboard**:
+  1. Import `abhishekgarg1400-hub/CivicFix-AI-Smart-City-Problem-Detection-Management-System` at https://vercel.com/new.
+  2. Set **Root Directory** to `frontend`.
+  3. Add Environment Variable: `VITE_API_BASE_URL=https://<your-backend-domain>/api/v1`.
+  4. Click **Deploy**.
+- **Via Vercel CLI**:
+  ```powershell
+  cd frontend
+  npx vercel login
+  npx vercel --prod
+  ```
+
+---
+
 ## Security & Secrets Hygiene
 - Never commit `.env`, database credentials, or JWT signing keys.
 - `.gitignore` excludes `.env`, `backend/uploads/`, virtual environments, `node_modules/`, and `*.pt` model weight files.

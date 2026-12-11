@@ -1,6 +1,15 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+function normalizeApiBaseUrl(raw?: string): string {
+  const value = (raw || "").trim().replace(/\/+$/, "");
+  if (!value) return "/api/v1";
+  if (value.startsWith("http") && !value.endsWith("/api/v1")) {
+    return `${value}/api/v1`;
+  }
+  return value;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export const TOKEN_STORAGE_KEY = "civicfix_tokens";
 
